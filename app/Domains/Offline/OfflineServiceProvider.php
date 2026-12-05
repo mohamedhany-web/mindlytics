@@ -2,6 +2,7 @@
 
 namespace App\Domains\Offline;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -17,5 +18,13 @@ class OfflineServiceProvider extends ServiceProvider
     {
         // view('offline::admin.offline-courses.index') و view('offline::instructor.offline-curriculum.index')
         $this->loadViewsFrom(__DIR__.'/resources/views', 'offline');
+
+        // Laravel 11+ يعتمد جدولة الدومينات عبر Schedule resolver (مش App\Console\Kernel فقط)
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('cohort:scan')
+                ->hourly()
+                ->withoutOverlapping()
+                ->runInBackground();
+        });
     }
 }
