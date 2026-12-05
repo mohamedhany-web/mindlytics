@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'تعديل محاضرة - كورس ' . (($channel ?? 'offline') === 'online' ? 'أونلاين' : 'أوفلاين'))
 @section('header', 'تعديل محاضرة')

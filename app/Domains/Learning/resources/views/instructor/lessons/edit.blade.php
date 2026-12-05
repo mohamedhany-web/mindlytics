@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'تعديل: ' . $lesson->title)
 @section('header', 'تعديل الدرس')

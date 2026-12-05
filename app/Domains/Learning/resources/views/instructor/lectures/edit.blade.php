@@ -1,24 +1,15 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'تعديل المحاضرة - ' . $lecture->title)
-@section('header', 'تعديل المحاضرة')
 
 @section('content')
+<div class="dk-fp">
 <div class="space-y-6">
-    <!-- الهيدر -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">تعديل المحاضرة</h1>
-                <p class="text-gray-600 dark:text-gray-400 mt-1">{{ $lecture->title }}</p>
-            </div>
-            <a href="{{ route('instructor.lectures.show', $lecture) }}" 
-               class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
-                <i class="fas fa-arrow-right ml-2"></i>
-                العودة
-            </a>
-        </div>
-    </div>
+    @include('learning::instructor.partials.form-head', [
+        'kind' => 'lecture', 'title' => 'تعديل المحاضرة', 'item' => $lecture->title, 'course' => $lecture->course,
+        'back' => route('instructor.lectures.show', $lecture),
+        'after' => 'لو غيّرت ميعاد المحاضرة، الطلاب هيوصلهم إشعار بالميعاد الجديد.',
+    ])
 
     <!-- النموذج -->
     <form action="{{ route('instructor.lectures.update', $lecture) }}" method="POST" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -307,5 +298,6 @@
         }
     });
 </script>
+</div>{{-- /dk-fp --}}
 @endsection
 

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.request_number') . ' ' . ($withdrawal->request_number ?? '#' . $withdrawal->id) . ' - Mindlytics')
 @section('header', __('instructor.withdrawal_requests'))

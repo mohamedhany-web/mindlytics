@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.attendance_absence'))
 @section('header', __('instructor.attendance_absence'))

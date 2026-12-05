@@ -19,7 +19,11 @@ class CourseController extends Controller
         // جلب كل الكورسات المعيّنة للمدرب (بما فيها كورسات المنح)
         $query = AdvancedCourse::where('instructor_id', $instructor->id)
             ->with(['academicYear', 'academicSubject', 'scholarshipProgram'])
-            ->withCount(['lectures', 'enrollments']);
+            ->withCount([
+                'lectures',
+                'enrollments',
+                'enrollments as visible_students_count' => fn ($q) => $q->where('status', 'active')->visibleToInstructor(),
+            ]);
 
         // فلترة حسب الحالة
         if ($request->filled('status')) {
@@ -55,98 +59,44 @@ class CourseController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * ملف الكورس: تبويبات (نظرة عامة، التوصيف، الطلاب) والمنهج تبويب في صفحته.
+     * المدرّب يشوف ويوصف، والبيانات الأساسية بطلب للإدارة. مفيش سعر هنا.
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $instructor = Auth::user();
-        
+
         $course = AdvancedCourse::where('instructor_id', $instructor->id)
-            ->with(['academicYear', 'academicSubject', 'instructor', 'scholarshipProgram'])
-            ->withCount([
-                'lectures',
-                'enrollments as enrollments_count' => fn ($q) => $q->where('status', 'active')->visibleToInstructor(),
-            ])
+            ->with(['academicYear', 'academicSubject', 'scholarshipProgram'])
             ->findOrFail($id);
 
-        // المحاضرات
-        $lectures = \App\Domains\Learning\Models\Lecture::where('course_id', $course->id)
-            ->with(['instructor'])
-            ->orderBy('scheduled_at', 'desc')
-            ->paginate(10, ['*'], 'lectures_page');
+        $tab = in_array($request->query('tab'), ['overview', 'description', 'students'], true) ? $request->query('tab') : 'overview';
+        $record = app(\App\Domains\Learning\Services\InstructorDeskService::class)->courseRecord($course);
 
-        // الاختبارات
-        $exams = \App\Domains\Learning\Models\AdvancedExam::where('advanced_course_id', $course->id)
-            ->with(['lesson', 'advancedCourse'])
-            ->withCount('questions')
-            ->orderBy('created_at', 'desc')
-            ->paginate(10, ['*'], 'exams_page');
+        $data = compact('course', 'tab', 'record');
 
-        // الواجبات
-        $assignments = \App\Domains\Learning\Models\Assignment::where(function($q) use ($course) {
-                $q->where('advanced_course_id', $course->id)
-                  ->orWhere('course_id', $course->id);
-            })
-            ->with(['lesson', 'teacher'])
-            ->withCount('submissions')
-            ->orderBy('created_at', 'desc')
-            ->paginate(10, ['*'], 'assignments_page');
+        if ($tab === 'overview') {
+            $data['upcoming'] = \App\Domains\Learning\Models\Lecture::where('course_id', $course->id)
+                ->where('scheduled_at', '>=', now()->startOfDay())
+                ->orderBy('scheduled_at')->limit(6)->get(['id', 'title', 'scheduled_at', 'status', 'duration_minutes']);
+            $data['assignments'] = \App\Domains\Learning\Models\Assignment::where(fn ($q) => $q->where('advanced_course_id', $course->id)->orWhere('course_id', $course->id))
+                ->withCount(['submissions', 'submissions as pending_count' => fn ($q) => $q->whereNull('graded_at')])
+                ->latest()->limit(6)->get();
+            $data['exams'] = \App\Domains\Learning\Models\AdvancedExam::where('advanced_course_id', $course->id)
+                ->withCount('questions')->latest()->limit(6)->get();
+        }
 
-        // الطلاب المسجلين
-        $enrollments = \App\Domains\Learning\Models\StudentCourseEnrollment::where('advanced_course_id', $course->id)
-            ->with('user')
-            ->where('status', 'active')
-            ->visibleToInstructor()
-            ->latest()
-            ->paginate(20, ['*'], 'students_page');
+        if ($tab === 'students') {
+            $data['enrollments'] = \App\Domains\Learning\Models\StudentCourseEnrollment::where('advanced_course_id', $course->id)
+                ->with('user:id,name,email,phone')
+                ->where('status', 'active')
+                ->visibleToInstructor()
+                ->latest()
+                ->paginate(25)->withQueryString();
+            $data['groups'] = \App\Domains\Learning\Models\Group::where('course_id', $course->id)
+                ->withCount('members')->latest()->get();
+        }
 
-        // المجموعات
-        $groups = \App\Domains\Learning\Models\Group::whereHas('course', function($q) use ($course) {
-                $q->where('id', $course->id);
-            })
-            ->with(['course', 'members'])
-            ->withCount('members')
-            ->latest()
-            ->get();
-
-        // إحصائيات شاملة (محاضرات فقط — تم إلغاء الدروس)
-        $stats = [
-            'total_lectures' => \App\Domains\Learning\Models\Lecture::where('course_id', $course->id)->count(),
-            'upcoming_lectures' => \App\Domains\Learning\Models\Lecture::where('course_id', $course->id)
-                ->where('status', 'scheduled')
-                ->where('scheduled_at', '>=', now())
-                ->count(),
-            'total_exams' => \App\Domains\Learning\Models\AdvancedExam::where('advanced_course_id', $course->id)->count(),
-            'active_exams' => \App\Domains\Learning\Models\AdvancedExam::where('advanced_course_id', $course->id)
-                ->where('is_active', true)
-                ->count(),
-            'total_assignments' => \App\Domains\Learning\Models\Assignment::where(function($q) use ($course) {
-                    $q->where('advanced_course_id', $course->id)
-                      ->orWhere('course_id', $course->id);
-                })->count(),
-            'pending_submissions' => \App\Domains\Learning\Models\AssignmentSubmission::whereHas('assignment', function($q) use ($course) {
-                    $q->where(function($q2) use ($course) {
-                        $q2->where('advanced_course_id', $course->id)
-                           ->orWhere('course_id', $course->id);
-                    });
-                })
-                ->whereNull('graded_at')
-                ->count(),
-            'total_students' => $enrollments->total(),
-            'total_groups' => $groups->count(),
-            'total_attendance_records' => \App\Domains\Learning\Models\AttendanceRecord::whereHas('lecture', function($q) use ($course) {
-                    $q->where('course_id', $course->id);
-                })->count(),
-        ];
-
-        return view('learning::instructor.courses.show', compact(
-            'course', 
-            'enrollments', 
-            'lectures', 
-            'exams', 
-            'assignments', 
-            'groups', 
-            'stats'
-        ));
+        return view('learning::instructor.courses.show', $data);
     }
 }

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', $program->name . ' - Mindlytics')
 @section('header', 'طلاب المنحة')

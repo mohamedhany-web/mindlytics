@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'بنك الأسئلة: ' . $questionBank->title . ' - Mindlytics')
 @section('header', 'بنك الأسئلة: ' . $questionBank->title)

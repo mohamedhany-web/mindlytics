@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
         Route::post('/personal-branding/submit', [\App\Http\Controllers\Instructor\PersonalBrandingController::class, 'submit'])->name('personal-branding.submit');
 
         require app_path('Domains/Learning/routes/instructor/courses.php');
+        require app_path('Domains/Learning/routes/instructor/desk.php');
         require app_path('Domains/Scholarship/routes/instructor.php');
         require app_path('Domains/Learning/routes/instructor/mind-map.php');
         require app_path('Domains/Offline/routes/instructor/offline.php');

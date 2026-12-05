@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', $activity->title . ' - نشاط أوفلاين')
 @section('header', $activity->title)

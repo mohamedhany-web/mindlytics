@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.review_title') . ': ' . $project->title)
 @section('header', __('instructor.review_project'))

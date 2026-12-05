@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'تقارير الطلاب - ' . $offlineCourse->title)
 @section('header', 'تقارير الطلاب')

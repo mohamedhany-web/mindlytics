@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'المسارات التعليمية')
 @section('header', 'المسارات التعليمية')

@@ -1,7 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.create_assignment') . ' - Mindlytics')
-@section('header', __('instructor.create_assignment'))
 
 @push('styles')
 <style>
@@ -11,34 +10,15 @@
 @endpush
 
 @section('content')
+<div class="dk-fp">
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- الهيدر -->
-    <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
-        <nav class="text-sm text-slate-500 mb-2">
-            <a href="{{ route('instructor.assignments.index') }}" class="hover:text-sky-600 transition-colors">{{ __('instructor.assignments') }}</a>
-            <span class="mx-2">/</span>
-            <span class="text-slate-700 font-semibold">{{ __('instructor.create_assignment') }}</span>
-        </nav>
-        <div class="flex flex-wrap items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                <i class="fas fa-tasks text-lg"></i>
-            </div>
-            <div class="min-w-0 flex-1">
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-800">{{ __('instructor.create_assignment') }}</h1>
-                <p class="text-sm text-slate-600 mt-0.5">{{ __('instructor.add_assignment_for_course') }}</p>
-                @if(request('group_id') && isset($courseGroups))
-                    @php
-                        $selectedGroup = collect($courseGroups)->flatten(1)->firstWhere('id', (int) request('group_id'));
-                    @endphp
-                    @if($selectedGroup)
-                        <span class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-sky-700">
-                            <i class="fas fa-users"></i> {{ __('instructor.assignment_for_group') }}: {{ $selectedGroup->name }}
-                        </span>
-                    @endif
-                @endif
-            </div>
-        </div>
-    </div>
+    @php $dkCourse = collect($courses)->firstWhere('id', (int) old('advanced_course_id', request('advanced_course_id'))); @endphp
+    @include('learning::instructor.partials.form-head', [
+        'kind' => 'assignment', 'title' => 'واجب جديد', 'course' => $dkCourse,
+        'sub' => request('group_id') ? 'الواجب ده لمجموعة محددة.' : 'المطلوب من الطالب، والدرجة، وآخر ميعاد للتسليم.',
+        'back' => $dkCourse ? route('instructor.courses.show', $dkCourse) : route('instructor.assignments.index'),
+        'after' => 'لو حفظته «منشور» الطلاب هيوصلهم إشعار على طول. احفظه مسودة لو لسه بتجهّزه.',
+    ])
 
     <!-- بطاقة النموذج -->
     <div class="form-card shadow-sm p-6 sm:p-8">
@@ -122,4 +102,5 @@ document.addEventListener('DOMContentLoaded', function() {
     updateGroupOptions(newCourseSelect.value);
 });
 </script>
+</div>{{-- /dk-fp --}}
 @endsection

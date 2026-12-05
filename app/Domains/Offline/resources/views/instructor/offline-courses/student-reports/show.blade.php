@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'تقرير طالب - ' . ($student->name ?? $student->email))
 @section('header', 'تقرير طالب')

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', (($channel ?? 'offline') === 'online' ? 'كورساتي الأونلاين' : __('instructor.my_offline_courses')) . ' - Mindlytics')
 @section('header', (($channel ?? 'offline') === 'online' ? 'كورساتي الأونلاين' : __('instructor.my_offline_courses')))
@@ -167,14 +167,7 @@
                                 @endif
                             </div>
                         @endif
-                        @if($course->price && $course->price > 0)
-                            <div class="flex items-center gap-2 text-sm">
-                                <div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center flex-shrink-0">
-                                    <i class="fas fa-money-bill-wave text-emerald-600 text-xs"></i>
-                                </div>
-                                <span class="text-slate-800 font-semibold">{{ number_format($course->price, 2) }} ج.م</span>
-                            </div>
-                        @endif
+                        {{-- السعر مش من صلاحيات المدرّب --}}
                     </div>
                 </div>
 

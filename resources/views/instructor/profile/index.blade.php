@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.profile') . ' - Mindlytics')
 @section('header', __('instructor.profile'))

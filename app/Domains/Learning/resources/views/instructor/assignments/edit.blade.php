@@ -1,18 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.edit_assignment_title') . ' - ' . $assignment->title)
-@section('header', __('instructor.edit_assignment_title'))
 
 @section('content')
+<div class="dk-fp">
 <div class="max-w-4xl mx-auto px-4 py-6">
-    <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 mb-6">
-        <nav class="text-sm text-slate-500 mb-2">
-            <a href="{{ route('instructor.assignments.index') }}" class="hover:text-sky-600">{{ __('instructor.assignments') }}</a>
-            <span class="mx-2">/</span>
-            <span class="text-slate-700 font-semibold">{{ __('common.edit') }}</span>
-        </nav>
-        <h1 class="text-xl font-bold text-slate-800">{{ __('instructor.edit_assignment_title') }}: {{ $assignment->title }}</h1>
-    </div>
+    @php $dkCourse = \App\Domains\Learning\Models\AdvancedCourse::find($assignment->advanced_course_id ?? $assignment->course_id); @endphp
+    @include('learning::instructor.partials.form-head', [
+        'kind' => 'assignment', 'title' => 'تعديل الواجب', 'item' => $assignment->title, 'course' => $dkCourse,
+        'back' => route('instructor.assignments.show', $assignment),
+        'after' => 'لو نشرته أو غيّرت ميعاد التسليم، الطلاب هيوصلهم إشعار.',
+    ])
 
     <form action="{{ route('instructor.assignments.update', $assignment) }}" method="POST" class="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 space-y-5">
         @csrf
@@ -78,4 +76,5 @@
         </div>
     </form>
 </div>
+</div>{{-- /dk-fp --}}
 @endsection

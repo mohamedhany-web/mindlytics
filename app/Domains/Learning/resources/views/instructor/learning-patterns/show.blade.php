@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'تفاصيل النمط التعليمي - ' . $pattern->title)
 @section('header', 'تفاصيل النمط التعليمي')

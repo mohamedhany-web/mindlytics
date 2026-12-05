@@ -1,46 +1,22 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.create_exam_new') . ' - Mindlytics')
-@section('header', __('instructor.create_exam_new'))
 
 @section('content')
+<div class="dk-fp">
 @php
     $isOfflineMode = old('course_type', request('course_type')) === 'offline';
     $selectedOffline = $isOfflineMode && !empty($offlineCourses) ? $offlineCourses->firstWhere('id', old('offline_course_id', request('offline_course_id'))) : null;
     $selectedOfflineTitle = $selectedOffline ? $selectedOffline->title : null;
 @endphp
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- هيدر الصفحة (عرض الصفحة كاملاً) -->
-    <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
-        <nav class="text-sm text-slate-500 mb-2">
-            <a href="{{ route('instructor.exams.index') }}" class="hover:text-sky-600 transition-colors">{{ __('instructor.my_exams') }}</a>
-            <span class="mx-2">/</span>
-            <span class="text-slate-700 font-semibold">{{ __('instructor.create_exam_new') }}</span>
-        </nav>
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-4">
-                <div class="w-12 h-12 rounded-xl {{ $isOfflineMode ? 'bg-violet-100 text-violet-600' : 'bg-sky-100 text-sky-600' }} flex items-center justify-center shrink-0">
-                    <i class="fas fa-clipboard-list text-lg"></i>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800">
-                        {{ $isOfflineMode ? __('instructor.create_exam_offline') : __('instructor.create_exam_new') }}
-                    </h1>
-                    <p class="text-sm text-slate-600 mt-0.5">
-                        @if($isOfflineMode && $selectedOfflineTitle)
-                            {{ __('instructor.course_label_short') }}: {{ $selectedOfflineTitle }}
-                        @else
-                        {{ __('instructor.add_exam_to_course') }}
-                        @endif
-                    </p>
-                </div>
-            </div>
-            <a href="{{ route('instructor.exams.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-colors">
-                <i class="fas fa-arrow-right"></i>
-                {{ __('instructor.back') }}
-            </a>
-        </div>
-    </div>
+    @php $dkCourse = $isOfflineMode ? null : $courses->firstWhere('id', (int) old('advanced_course_id', request('advanced_course_id'))); @endphp
+    @include('learning::instructor.partials.form-head', [
+        'kind' => 'exam', 'title' => $isOfflineMode ? __('instructor.create_exam_offline') : 'اختبار جديد', 'course' => $dkCourse,
+        'sub' => $isOfflineMode && $selectedOfflineTitle ? __('instructor.course_label_short').': '.$selectedOfflineTitle : 'بيانات الاختبار الأول، وبعد الحفظ هتضيف الأسئلة.',
+        'back' => $dkCourse ? route('instructor.courses.show', $dkCourse) : route('instructor.exams.index'),
+        'after' => 'الاختبار بيوصل للطلاب من المنهج: بعد الحفظ ضيف أسئلته وحطّه في قسم.',
+    ])
 
     <!-- بطاقة النموذج -->
     <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
@@ -77,7 +53,7 @@
                                     class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 text-slate-800">
                                 <option value="">{{ __('instructor.choose_course') }}</option>
                                 @foreach($courses as $course)
-                                    <option value="{{ $course->id }}" {{ old('advanced_course_id') == $course->id ? 'selected' : '' }}>{{ $course->title }}</option>
+                                    <option value="{{ $course->id }}" {{ old('advanced_course_id', request('advanced_course_id')) == $course->id ? 'selected' : '' }}>{{ $course->title }}</option>
                                 @endforeach
                             </select>
                             @error('advanced_course_id')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
@@ -284,4 +260,5 @@ document.querySelector('form').addEventListener('submit', function() {
 });
 </script>
 @endpush
+</div>{{-- /dk-fp --}}
 @endsection

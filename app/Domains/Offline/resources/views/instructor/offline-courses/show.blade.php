@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', (($channel ?? 'offline') === 'online' ? 'تفاصيل الكورس الأونلاين' : 'تفاصيل الكورس الأوفلاين') . ' - ' . $offlineCourse->title)
 @section('header', ($channel ?? 'offline') === 'online' ? 'تفاصيل الكورس الأونلاين' : 'تفاصيل الكورس الأوفلاين')
@@ -190,12 +190,7 @@
                         <div class="text-slate-800 font-medium">{{ $offlineCourse->sessions_count }}</div>
                     </div>
                 @endif
-                @if(isset($offlineCourse->price) && $offlineCourse->price > 0)
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1 uppercase tracking-wide">السعر</label>
-                        <div class="text-slate-800 font-semibold">{{ number_format($offlineCourse->price, 2) }} ج.م</div>
-                    </div>
-                @endif
+                {{-- السعر مش من صلاحيات المدرّب --}}
                 @if($offlineCourse->max_students)
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1 uppercase tracking-wide">الحد الأقصى للطلاب</label>

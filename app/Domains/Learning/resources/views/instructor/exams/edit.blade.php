@@ -1,21 +1,14 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'تعديل الاختبار')
-@section('header', 'تعديل الاختبار: ' . $exam->title)
 
 @section('content')
+<div class="dk-fp">
 <div class="space-y-6">
-    <div class="rounded-2xl p-5 sm:p-6 bg-white border border-slate-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-800">تعديل الاختبار</h1>
-                <p class="text-sm text-slate-500 mt-0.5">تعديل معلومات الاختبار والإعدادات</p>
-            </div>
-            <a href="{{ route('instructor.exams.show', $exam) }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-colors">
-                <i class="fas fa-arrow-right"></i> العودة
-            </a>
-        </div>
-    </div>
+    @include('learning::instructor.partials.form-head', [
+        'kind' => 'exam', 'title' => 'تعديل الاختبار', 'item' => $exam->title, 'course' => $exam->advancedCourse,
+        'back' => route('instructor.exams.show', $exam),
+    ])
 
     <form action="{{ route('instructor.exams.update', $exam) }}" method="POST">
         @csrf
@@ -281,4 +274,5 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
+</div>{{-- /dk-fp --}}
 @endsection

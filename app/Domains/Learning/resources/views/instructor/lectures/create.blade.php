@@ -1,7 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.add_new_lecture') . ' - Mindlytics')
-@section('header', __('instructor.add_new_lecture'))
 
 @push('styles')
 <style>
@@ -76,6 +75,7 @@
 @endpush
 
 @section('content')
+<div class="dk-fp">
 @php
     $placeholders = [
         'youtube' => __('instructor.paste_youtube'),
@@ -87,29 +87,13 @@
     ];
 @endphp
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Header -->
-    <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
-        <nav class="text-sm text-slate-500 mb-2">
-            <a href="{{ route('instructor.lectures.index') }}" class="hover:text-sky-600 transition-colors">{{ __('instructor.lectures') }}</a>
-            <span class="mx-2">/</span>
-            <span class="text-slate-700 font-semibold">{{ __('instructor.add_new_lecture') }}</span>
-        </nav>
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
-                    <i class="fas fa-chalkboard-teacher text-lg"></i>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800">{{ __('instructor.add_new_lecture') }}</h1>
-                    <p class="text-sm text-slate-600 mt-0.5">{{ __('instructor.create_lecture_subtitle') }}</p>
-                </div>
-            </div>
-            <a href="{{ route('instructor.lectures.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-colors">
-                <i class="fas fa-arrow-right"></i>
-                {{ __('instructor.back') }}
-            </a>
-        </div>
-    </div>
+    @php $dkCourse = $courses->firstWhere('id', (int) old('course_id', request('course_id'))); @endphp
+    @include('learning::instructor.partials.form-head', [
+        'kind' => 'lecture', 'title' => 'محاضرة جديدة', 'course' => $dkCourse,
+        'sub' => 'اختار الكورس، حط لينك التسجيل، وحدّد الميعاد.',
+        'back' => $dkCourse ? route('instructor.courses.show', $dkCourse) : route('instructor.lectures.index'),
+        'after' => 'أول ما تحفظ، طلاب الكورس هيوصلهم إشعار بالمحاضرة الجديدة وميعادها.',
+    ])
 
     <!-- Form -->
     <form action="{{ route('instructor.lectures.store') }}" method="POST" enctype="multipart/form-data"
@@ -547,4 +531,5 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+</div>{{-- /dk-fp --}}
 @endsection

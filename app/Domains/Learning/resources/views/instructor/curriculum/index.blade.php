@@ -1,7 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
-@section('title', __('instructor.build_curriculum') . ' - ' . $course->title)
-@section('header', __('instructor.build_curriculum') . ' - ' . $course->title)
+@section('title', 'المنهج - ' . $course->title)
 
 @push('styles')
 <style>
@@ -17,153 +16,159 @@
     body.curriculum-dragging .curriculum-drag-hint { opacity: 1 !important; }
     .section-block .section-header { touch-action: none; }
     .item-card .fa-grip-vertical { pointer-events: none; }
+
+    /* ===== هوية مكتب المدرّب على المنهج (CSS بس، نفس الـ HTML والـ JS) ===== */
+    .dk-curr-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:14px;background:#fff;border:1px solid var(--dk-line);border-radius:10px}
+    .dk-curr-bar>div{flex:1;min-width:0}
+    .dk-curr-bar b{display:block;font-size:14px}
+    .dk-curr-bar span{font-size:12.5px;color:var(--dk-muted)}
+    .dk-curr-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:36px 20px}
+    .dk-curr-empty b{font-size:16px}
+    .dk-curr-empty>span:not(.dk-chip){color:var(--dk-muted);font-size:13px;max-width:420px}
+    .dk-curr-addsec{width:100%;padding:12px;border:1.5px dashed var(--dk-line-2);border-radius:10px;background:transparent;color:var(--dk-ink-2);font-weight:700;font-size:13.5px;cursor:pointer}
+    .dk-curr-addsec:hover{border-color:var(--dk-teal);color:var(--dk-teal);background:#F4FAFB}
+
+    .dk-curr .section-block{border-radius:10px!important;border-color:var(--dk-line)!important;box-shadow:none!important;margin-bottom:12px!important;overflow:hidden}
+    .dk-curr .section-block .section-header{padding:11px 14px!important;background:var(--dk-panel-2)}
+    .dk-curr .section-block .section-header h3{font-size:15px!important;font-weight:800!important;color:var(--dk-ink)!important}
+    .dk-curr .section-block .section-header button{width:30px;height:30px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:#fff!important;border:1px solid var(--dk-line-2);color:var(--dk-ink-2)!important;border-radius:6px!important}
+    .dk-curr .section-block .section-header button:hover{border-color:var(--dk-teal);color:var(--dk-teal)!important}
+    .dk-curr .section-block .section-header button[title="حذف القسم"]:hover{border-color:#F0C5C0;color:var(--dk-bad)!important}
+    .dk-curr .section-body{padding:0 14px 12px!important;border-top:1px solid var(--dk-line)!important}
+    /* شريط «إضافة» جوّه القسم */
+    .dk-curr .section-body>div:first-child{background:transparent!important;border:0!important;padding:10px 0 4px!important;margin:0 0 6px!important}
+    .dk-curr .section-body>div:first-child>button,.dk-curr .section-body>div:first-child>a{background:#fff!important;color:var(--dk-ink-2)!important;border:1px solid var(--dk-line-2);border-radius:99px!important;padding:4px 12px!important;font-weight:700}
+    .dk-curr .section-body>div:first-child>button:hover,.dk-curr .section-body>div:first-child>a:hover{border-color:var(--dk-teal);color:var(--dk-teal)!important}
+    .dk-curr .section-body>div:first-child .fa-chalkboard-teacher{color:#1D4ED8}
+    .dk-curr .section-body>div:first-child .fa-clipboard-check{color:#9D174D}
+    .dk-curr .section-body>div:first-child .fa-tasks{color:#B45309}
+    .dk-curr .section-body>div:first-child .fa-puzzle-piece{color:#4B5B6B}
+    .dk-curr .section-body>div:first-child .fa-folder-plus{color:var(--dk-teal)}
+    /* عناصر المنهج: صف بخط لون النوع */
+    .dk-curr .item-card{border-radius:8px!important;border-color:var(--dk-line)!important;padding:9px 12px!important;margin-bottom:6px!important;border-inline-start-width:3px!important}
+    .dk-curr .item-card:has(.fa-chalkboard-teacher){border-inline-start-color:#1D4ED8!important}
+    .dk-curr .item-card:has(.fa-tasks){border-inline-start-color:#B45309!important}
+    .dk-curr .item-card:has(.fa-clipboard-check){border-inline-start-color:#9D174D!important}
+    .dk-curr .item-card:hover{background:#F8FBFC}
+    .dk-curr .item-card .font-semibold{font-weight:700!important;color:var(--dk-ink)!important}
+    .dk-curr .item-card button,.dk-curr .item-card a.p-1\.5{background:transparent!important;border:1px solid transparent;color:var(--dk-muted)!important;border-radius:6px!important}
+    .dk-curr .item-card button:hover,.dk-curr .item-card a.p-1\.5:hover{border-color:var(--dk-line-2);color:var(--dk-teal)!important;background:#fff!important}
+    .dk-curr .item-card button[title^="حذف"]:hover,.dk-curr .item-card button[title^="إزالة"]:hover{color:var(--dk-bad)!important;border-color:#F0C5C0}
+    .dk-curr .sections-children.empty-drop-zone{min-height:10px!important;border:0!important;background:transparent!important;margin-top:4px!important}
+    body.curriculum-dragging .dk-curr .sections-children.empty-drop-zone{min-height:44px!important;border:1.5px dashed var(--dk-line-2)!important;background:#F4FAFB!important}
+
+    /* «برّه المنهج» */
+    .dk-avail{position:sticky;top:150px;max-height:calc(100vh - 170px);overflow:auto}
+    .dk-avail-hint{margin:0;padding:8px 16px;font-size:12px;color:var(--dk-muted);background:var(--dk-panel-2);border-bottom:1px solid var(--dk-line)}
+    .dk-avail-h{display:flex;align-items:center;justify-content:space-between;margin:0;padding:10px 16px 4px}
+    .dk-avail-h b{font-size:11.5px;color:var(--dk-muted)}
+    .dk-avail-i{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:0 10px 4px;padding:8px 10px;text-align:start;border:1px solid var(--dk-line);border-radius:8px;background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:var(--dk-ink);font-family:inherit}
+    .dk-avail-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dk-avail-i small{display:block;font-size:11.5px;color:var(--dk-muted);font-weight:500}
+    .dk-avail-i>i{color:var(--dk-muted);font-size:11px}
+    .dk-avail-i:hover{border-color:var(--dk-teal);background:#F4FAFB}
+    .dk-avail-i:hover>i{color:var(--dk-teal)}
+    .dk-avail .dk-empty{padding:12px 16px 16px}
+
+    /* النوافذ: الأزرار الأساسية بلون المكتب */
+    #sectionModal .bg-sky-500,#lectureModal .bg-sky-500,#itemModal .bg-sky-500,#accessVisibilityModal .bg-sky-500{background:var(--dk-teal)!important}
+    #sectionModal > div,#lectureModal > div,#itemModal > div,#examModal > div,#assignmentModal > div,#accessVisibilityModal > div,#videoQuestionsModal > div{border-radius:12px!important}
+    @media (max-width:900px){.dk-avail{position:static;max-height:none}}
 </style>
 @endpush
 
 @section('content')
-<div class="space-y-6">
-    <!-- الهيدر -->
-    <div class="rounded-2xl p-5 sm:p-6 bg-white border border-slate-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">{{ __('instructor.build_curriculum') }}</h1>
-                <p class="text-sm text-slate-500">{{ $course->title }}</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('instructor.lectures.index') }}" 
-                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl font-semibold transition-colors">
-                    <i class="fas fa-chalkboard-teacher"></i>
-                    <span>{{ __('instructor.lectures') }}</span>
-                </a>
-                <a href="{{ route('instructor.courses.index') }}" 
-                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-colors">
-                    <i class="fas fa-arrow-right"></i>
-                    <span>{{ __('instructor.back') }}</span>
-                </a>
-            </div>
-        </div>
-    </div>
+@php
+    // رأس ملف الكورس (قراءة فقط) — نفس الرأس اللي في صفحة الكورس
+    $record = app(\App\Domains\Learning\Services\InstructorDeskService::class)->courseRecord($course);
+    $availableTotal = $availableLectures->count() + $availableAssignments->count()
+        + (isset($availableExams) ? $availableExams->count() : 0)
+        + (isset($availableLearningPatterns) ? $availableLearningPatterns->count() : 0);
+@endphp
+@include('learning::instructor.courses.partials.record-head', ['active' => 'curriculum'])
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- الأقسام والمنهج -->
-        <div class="lg:col-span-2 space-y-6">
-            <!-- الأقسام -->
+<div class="dk-curr">
+    <div class="dk-grid" style="grid-template-columns:minmax(0,1fr) 330px">
+        <div>
+            <div class="dk-curr-bar" id="add">
+                <div>
+                    <b>المنهج هو اللي الطالب بيشوفه، بنفس الترتيب ده</b>
+                    <span>اسحب الأقسام والعناصر عشان ترتّبها. جوّه كل قسم تقدر تضيف محاضرة أو واجب أو امتحان على طول.</span>
+                </div>
+                <button type="button" onclick="showAddSectionModal()" class="dk-btn dk-teal"><i class="fas fa-folder-plus"></i> قسم جديد</button>
+            </div>
+
             <div id="sections-container">
                 @forelse($sections as $section)
                     @include('learning::instructor.curriculum.partials.section', ['section' => $section, 'depth' => 0, 'isScholarshipCurriculum' => !empty($isScholarshipCurriculum), 'course' => $course])
                 @empty
-                    <div class="text-center py-12 bg-white rounded-xl border border-dashed border-slate-200">
-                        <i class="fas fa-folder-open text-4xl text-slate-300 mb-4"></i>
-                        <p class="text-slate-600 mb-4">لا توجد أقسام بعد</p>
-                        <button onclick="showAddSectionModal()" 
-                                class="inline-flex items-center gap-2 px-6 py-3 bg-sky-500 hover:bg-sky-600 text-white rounded-xl font-semibold transition-colors">
-                            <i class="fas fa-plus"></i>
-                            إضافة قسم جديد
-                        </button>
+                    <div class="dk-card dk-curr-empty">
+                        <span class="dk-chip" style="width:46px;height:46px;font-size:20px"><i class="fas fa-sitemap"></i></span>
+                        <b>المنهج لسه فاضي</b>
+                        <span>ابدأ بقسم (مثلاً «الأسبوع الأول» أو «المقدمة»)، وبعدين ضيف جوّاه المحاضرات والواجبات.</span>
+                        <button type="button" onclick="showAddSectionModal()" class="dk-btn dk-teal"><i class="fas fa-folder-plus"></i> أول قسم</button>
                     </div>
                 @endforelse
             </div>
 
             @if($sections->count() > 0)
-                <button onclick="showAddSectionModal()" 
-                        class="w-full py-3 bg-white border border-slate-200 rounded-xl font-semibold text-slate-700 hover:bg-slate-50 transition-colors inline-flex items-center justify-center gap-2">
-                    <i class="fas fa-plus"></i>
-                    إضافة قسم جديد
+                <button type="button" onclick="showAddSectionModal()" class="dk-curr-addsec">
+                    <i class="fas fa-plus"></i> قسم جديد
                 </button>
             @endif
         </div>
 
-        <!-- العناصر المتاحة -->
-        <div class="rounded-xl p-5 bg-slate-50 border border-slate-200">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-slate-800">العناصر المتاحة</h3>
-                <a href="{{ route('instructor.learning-patterns.index', $course) }}" 
-                   class="px-3 py-2 bg-violet-500 hover:bg-violet-600 text-white rounded-lg text-xs font-semibold transition-colors">
-                    <i class="fas fa-puzzle-piece ml-1"></i>
-                    إدارة الأنماط
-                </a>
+        <aside class="dk-card dk-avail" id="available">
+            <div class="dk-dh">
+                <span class="dk-chip {{ $availableTotal ? 'dk-c-warn' : 'dk-c-good' }}"><i class="fas {{ $availableTotal ? 'fa-inbox' : 'fa-check' }}"></i></span>
+                <h2>برّه المنهج<small>{{ $availableTotal ? $availableTotal.' عنصر مش ظاهر للطلاب' : 'كل المحتوى جوّه المنهج' }}</small></h2>
+                <a href="{{ route('instructor.learning-patterns.index', $course) }}">الأنماط</a>
             </div>
+            @if($availableTotal)
+                <p class="dk-avail-hint">اضغط على أي عنصر واختار القسم اللي يتحط فيه.</p>
+            @endif
 
             @if($availableLectures->count() > 0)
-                <div class="mb-5">
-                    <h4 class="text-sm font-semibold text-slate-600 mb-2 flex items-center gap-2">
-                        <i class="fas fa-chalkboard-teacher text-sky-500"></i>
-                        المحاضرات ({{ $availableLectures->count() }})
-                    </h4>
-                    <div class="space-y-2">
-                        @foreach($availableLectures as $lecture)
-                            <div class="p-3 bg-white rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 transition-all cursor-pointer"
-                                 onclick="showAddItemModal('App\\Models\\Lecture', {{ $lecture->id }}, '{{ addslashes($lecture->title) }}', 'محاضرة')">
-                                <div class="font-semibold text-sm text-slate-800">{{ $lecture->title }}</div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+                <h4 class="dk-avail-h"><span class="dk-typ dk-t-lecture">المحاضرات</span><b>{{ $availableLectures->count() }}</b></h4>
+                @foreach($availableLectures as $lecture)
+                    <button type="button" class="dk-avail-i" onclick="showAddItemModal('App\\Models\\Lecture', {{ $lecture->id }}, '{{ addslashes($lecture->title) }}', 'محاضرة')">
+                        <span>{{ $lecture->title }}</span><i class="fas fa-arrow-left"></i>
+                    </button>
+                @endforeach
             @endif
 
             @if($availableAssignments->count() > 0)
-                <div class="mb-5">
-                    <h4 class="text-sm font-semibold text-slate-600 mb-2 flex items-center gap-2">
-                        <i class="fas fa-tasks text-emerald-500"></i>
-                        الواجبات ({{ $availableAssignments->count() }})
-                    </h4>
-                    <div class="space-y-2">
-                        @foreach($availableAssignments as $assignment)
-                            <div class="p-3 bg-white rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 transition-all cursor-pointer"
-                                 onclick="showAddItemModal('App\\Models\\Assignment', {{ $assignment->id }}, '{{ addslashes($assignment->title) }}', 'واجب')">
-                                <div class="font-semibold text-sm text-slate-800">{{ $assignment->title }}</div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+                <h4 class="dk-avail-h"><span class="dk-typ dk-t-assignment">الواجبات</span><b>{{ $availableAssignments->count() }}</b></h4>
+                @foreach($availableAssignments as $assignment)
+                    <button type="button" class="dk-avail-i" onclick="showAddItemModal('App\\Models\\Assignment', {{ $assignment->id }}, '{{ addslashes($assignment->title) }}', 'واجب')">
+                        <span>{{ $assignment->title }}</span><i class="fas fa-arrow-left"></i>
+                    </button>
+                @endforeach
             @endif
 
             @if(isset($availableExams) && $availableExams->count() > 0)
-                <div class="mb-5">
-                    <h4 class="text-sm font-semibold text-slate-600 mb-2 flex items-center gap-2">
-                        <i class="fas fa-clipboard-check text-violet-500"></i>
-                        الامتحانات ({{ $availableExams->count() }})
-                    </h4>
-                    <div class="space-y-2">
-                        @foreach($availableExams as $exam)
-                            <div class="p-3 bg-white rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 transition-all cursor-pointer"
-                                 onclick="showAddItemModal('App\\Models\\AdvancedExam', {{ $exam->id }}, '{{ addslashes($exam->title) }}', 'امتحان')">
-                                <div class="font-semibold text-sm text-slate-800">{{ $exam->title }}</div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+                <h4 class="dk-avail-h"><span class="dk-typ dk-t-exam">الامتحانات</span><b>{{ $availableExams->count() }}</b></h4>
+                @foreach($availableExams as $exam)
+                    <button type="button" class="dk-avail-i" onclick="showAddItemModal('App\\Models\\AdvancedExam', {{ $exam->id }}, '{{ addslashes($exam->title) }}', 'امتحان')">
+                        <span>{{ $exam->title }}</span><i class="fas fa-arrow-left"></i>
+                    </button>
+                @endforeach
             @endif
 
             @if(isset($availableLearningPatterns) && $availableLearningPatterns->count() > 0)
-                <div class="mb-5">
-                    <h4 class="text-sm font-semibold text-slate-600 mb-2 flex items-center gap-2">
-                        <i class="fas fa-puzzle-piece text-amber-500"></i>
-                        الأنماط التعليمية ({{ $availableLearningPatterns->count() }})
-                    </h4>
-                    <div class="space-y-2">
-                        @foreach($availableLearningPatterns as $pattern)
-                            @php $typeInfo = $pattern->getTypeInfo(); @endphp
-                            <div class="p-3 bg-white rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 transition-all cursor-pointer"
-                                 onclick="showAddItemModal('App\\Models\\LearningPattern', {{ $pattern->id }}, '{{ addslashes($pattern->title) }}', '{{ addslashes($typeInfo['name'] ?? 'نمط تعليمي') }}')">
-                                <div class="flex items-center gap-2 mb-0.5">
-                                    <i class="{{ $typeInfo['icon'] ?? 'fas fa-puzzle-piece' }} text-amber-500"></i>
-                                    <span class="font-semibold text-sm text-slate-800">{{ $pattern->title }}</span>
-                                </div>
-                                <div class="text-xs text-slate-500">{{ $typeInfo['name'] ?? 'نمط تعليمي' }}</div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+                <h4 class="dk-avail-h"><span class="dk-typ dk-t-pattern">الأنماط التعليمية</span><b>{{ $availableLearningPatterns->count() }}</b></h4>
+                @foreach($availableLearningPatterns as $pattern)
+                    @php $typeInfo = $pattern->getTypeInfo(); @endphp
+                    <button type="button" class="dk-avail-i" onclick="showAddItemModal('App\\Models\\LearningPattern', {{ $pattern->id }}, '{{ addslashes($pattern->title) }}', '{{ addslashes($typeInfo['name'] ?? 'نمط تعليمي') }}')">
+                        <span>{{ $pattern->title }}<small>{{ $typeInfo['name'] ?? 'نمط تعليمي' }}</small></span><i class="fas fa-arrow-left"></i>
+                    </button>
+                @endforeach
             @endif
 
-            @if($availableLectures->count() == 0 && $availableAssignments->count() == 0 && (!isset($availableExams) || $availableExams->count() == 0) && (!isset($availableLearningPatterns) || $availableLearningPatterns->count() == 0))
-                <div class="text-center py-8 text-slate-500">
-                    <i class="fas fa-check-circle text-2xl mb-2 text-emerald-400"></i>
-                    <p class="text-sm">جميع العناصر مضافة للمنهج</p>
-                </div>
+            @if($availableTotal === 0)
+                <div class="dk-empty">أي محاضرة أو واجب جديد بتعمله من برّه المنهج هيظهر هنا لحد ما تحطه في قسم.</div>
             @endif
-        </div>
+        </aside>
     </div>
 </div>
 

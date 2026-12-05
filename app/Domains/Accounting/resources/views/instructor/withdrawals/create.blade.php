@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.new_withdrawal_request') . ' - Mindlytics')
 @section('header', __('instructor.new_withdrawal_request'))

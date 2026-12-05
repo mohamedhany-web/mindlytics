@@ -192,7 +192,20 @@ class MyCourseController extends Controller
             ->orderBy('order')
             ->get();
 
+        // كورس منحة: نحفظ المحاضرات المربوطة بالمنهج قبل الفلترة، عشان نشيل المخفي منها من بيانات الصفحة
+        $isScholarshipCourse = $this->scholarshipVisibility->isScholarshipCourse($course);
+        $attachedLectureIds = $isScholarshipCourse ? $this->lectureIdsInSections($allSections) : [];
+
         $allSections = $this->scholarshipVisibility->filterSectionsForStudent($allSections, $user, $course);
+
+        if ($isScholarshipCourse) {
+            $hiddenLectureIds = array_values(array_diff($attachedLectureIds, $this->lectureIdsInSections($allSections)));
+            if ($hiddenLectureIds !== []) {
+                $course->setRelation('lectures', $course->lectures->reject(
+                    fn ($lecture) => in_array((int) $lecture->id, $hiddenLectureIds, true)
+                )->values());
+            }
+        }
 
         $this->courseProgress->loadCurriculumProgressForUser($allSections, $user);
         list($progress, $totalLessons, $completedLessons) = $this->courseProgress->calculateFromSections($user, $course, $allSections);
@@ -269,6 +282,26 @@ class MyCourseController extends Controller
     /**
      * بناء خريطة: لكل محاضرة، العنصر التالي في المنهج (للفتح التلقائي عند بلوغ نسبة المشاهدة).
      */
+    /**
+     * أرقام المحاضرات الموجودة في عناصر الأقسام المحمّلة (activeItems).
+     *
+     * @return array<int>
+     */
+    private function lectureIdsInSections($sections): array
+    {
+        $ids = [];
+        foreach ($sections as $section) {
+            $items = $section->relationLoaded('activeItems') ? $section->activeItems : collect();
+            foreach ($items as $curriculumItem) {
+                if ($curriculumItem->item instanceof \App\Domains\Learning\Models\Lecture) {
+                    $ids[] = (int) $curriculumItem->item->id;
+                }
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
     private function buildNextItemMapByLectureId($sections): array
     {
         $flat = $this->flattenCurriculumItems($sections);

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', 'إدارة المسار - ' . $learningPath->name)
 @section('header', 'إدارة المسار - ' . $learningPath->name)

@@ -72,10 +72,32 @@ class DashboardController extends Controller
     }
 
 
+    /**
+     * مكتب المدرّب (الواجهة الإدارية الجديدة). الطريقة القديمة legacyInstructorDashboard فاضلة زي ما هي ومش مستخدمة.
+     */
     private function instructorDashboard()
     {
         $user = Auth::user();
-        
+        $desk = app(\App\Domains\Learning\Services\InstructorDeskService::class);
+
+        try {
+            $data = $desk->home($user);
+        } catch (\Throwable $e) {
+            \Log::error('Instructor Desk Error: '.$e->getMessage(), ['user_id' => $user?->id]);
+            $data = [
+                'courses' => collect(), 'nextLectures' => collect(), 'todayLectures' => collect(),
+                'pendingByAssignment' => collect(), 'pendingByCourse' => collect(), 'pendingTotal' => 0,
+                'scholarshipPending' => collect(), 'activeStudents' => 0,
+            ];
+        }
+
+        return view('dashboard.instructor-desk', $data);
+    }
+
+    private function legacyInstructorDashboard()
+    {
+        $user = Auth::user();
+
         try {
             // معرفات الكورسات التي يدرّسها المدرب: مباشرة (instructor_id) + المعينة له في المسارات (assigned_courses)
             $directCourseIds = \App\Domains\Learning\Models\AdvancedCourse::where('instructor_id', $user->id)->pluck('id');

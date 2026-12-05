@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.instructor-desk')
 
 @section('title', __('instructor.lecture_details') . ' - ' . $lecture->title)
 @section('header', __('instructor.lecture_details'))
