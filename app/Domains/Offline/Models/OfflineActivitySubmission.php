@@ -19,12 +19,15 @@ class OfflineActivitySubmission extends Model
         'graded_by',
         'graded_at',
         'status',
+        'team_id',
+        'member_scores',
     ];
 
     protected $casts = [
         'attachments' => 'array',
         'submitted_at' => 'datetime',
         'graded_at' => 'datetime',
+        'member_scores' => 'array',
     ];
 
     /**
@@ -49,5 +52,16 @@ class OfflineActivitySubmission extends Model
     public function grader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'graded_by');
+    }
+
+    public function team(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(CohortTeam::class, 'team_id');
+    }
+
+    /** العضو ده اتعلّم عليه إنه ماشاركش في مهمة الفريق؟ */
+    public function memberExcluded(int $userId): bool
+    {
+        return (bool) data_get($this->member_scores, $userId.'.excluded', false);
     }
 }

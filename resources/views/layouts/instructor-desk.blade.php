@@ -20,6 +20,11 @@
     } catch (\Throwable $e) {
         $dkPendingGrading = 0;
     }
+    try {
+        $dkCohortDue = $dkUser ? app(\App\Domains\Offline\Services\CohortService::class)->attendanceDueFor($dkUser)->count() : 0;
+    } catch (\Throwable $e) {
+        $dkCohortDue = 0;
+    }
 
     // زرار: [label, icon, url, routeIs patterns, count?]  — كل زرار ظاهر على طول، من غير قوايم منسدلة
     $dkBtn = fn (string $label, string $icon, ?string $url, array $on = [], int $count = 0, ?array $menu = null) => $url || $menu
@@ -49,6 +54,7 @@
             $dkIsInstructor ? $dkBtn('بنك الأسئلة', 'fa-database', $dkR('instructor.question-banks.index'), ['instructor.question-banks.*', 'instructor.questions.*']) : null,
         ]],
         ['الطلاب', [
+            $dkBtn('الدفعات', 'fa-users-rectangle', $dkR('instructor.cohorts.index'), ['instructor.cohorts.*'], $dkCohortDue),
             $dkCan('instructor.manage.groups') ? $dkBtn('المجموعات', 'fa-people-group', $dkR('instructor.groups.index'), ['instructor.groups.*']) : null,
             $dkCan('instructor.manage.attendance') ? $dkBtn('الحضور', 'fa-user-check', $dkR('instructor.attendance.index'), ['instructor.attendance.*']) : null,
             $dkBtn('المنح', 'fa-graduation-cap', $dkR('instructor.scholarships.students.index'), ['instructor.scholarships.*']),

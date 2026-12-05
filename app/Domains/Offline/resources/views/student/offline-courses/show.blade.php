@@ -168,6 +168,17 @@
     <div class="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
         {{-- Main --}}
         <div class="space-y-5 min-w-0">
+            @if($enrollment->group_id && Route::has('student.cohort.show'))
+                {{-- التزامي وفريقي: الفريق، المهام الفردية ومهام الفريق، الحضور والنقاط --}}
+                <a href="{{ route('student.cohort.show', $enrollment->group_id) }}" class="sp-process-row border border-[#f0f0ec] hover:border-[var(--sp-accent)] transition-colors" data-cohort-link>
+                    <span class="sp-icon-bubble !w-10 !h-10" style="background:var(--sp-lilac)"><i class="fas fa-people-group"></i></span>
+                    <span class="flex-1 min-w-0">
+                        <span class="block font-extrabold text-sm">التزامي وفريقي</span>
+                        <span class="block text-xs font-bold text-[var(--sp-muted)] mt-0.5">فريقك، مهامك، حضورك، ونقاط الالتزام</span>
+                    </span>
+                    <span class="sp-pill sp-pill--progress !py-1.5 !px-2.5 !text-xs shrink-0">افتح</span>
+                </a>
+            @endif
             <section class="sp-card p-5 sm:p-6">
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <div>

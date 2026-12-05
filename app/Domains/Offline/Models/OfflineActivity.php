@@ -23,6 +23,7 @@ class OfflineActivity extends Model
         'attachments',
         'status',
         'is_active',
+        'mode',
     ];
 
     protected $casts = [
@@ -66,5 +67,11 @@ class OfflineActivity extends Model
     public function offlineCurriculumItems(): MorphMany
     {
         return $this->morphMany(OfflineCurriculumItem::class, 'item');
+    }
+
+    /** مهمة فريق ولا فردية (null = فردية زي القديم) */
+    public function isTeamTask(): bool
+    {
+        return $this->mode === 'team';
     }
 }

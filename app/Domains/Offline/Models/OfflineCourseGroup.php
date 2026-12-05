@@ -32,6 +32,7 @@ class OfflineCourseGroup extends Model
         'online_booking_enabled',
         'max_students_online',
         'current_students_online',
+        'discipline_policy',
     ];
 
     protected $casts = [
@@ -41,6 +42,7 @@ class OfflineCourseGroup extends Model
         'is_active' => 'boolean',
         'public_booking_enabled' => 'boolean',
         'online_booking_enabled' => 'boolean',
+        'discipline_policy' => 'array',
     ];
 
     /**
@@ -204,5 +206,10 @@ class OfflineCourseGroup extends Model
         return $this->is_active 
             && $this->status === 'active' 
             && $available > 0;
+    }
+
+    public function teams(): HasMany
+    {
+        return $this->hasMany(CohortTeam::class, 'offline_course_group_id')->orderBy('id');
     }
 }

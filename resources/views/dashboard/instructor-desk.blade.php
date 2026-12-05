@@ -5,7 +5,12 @@
 @php
     $dateLabel = now()->locale('ar')->translatedFormat('l j F Y');
     $ago = fn ($t) => $t ? \Illuminate\Support\Carbon::parse($t)->locale('ar')->diffForHumans() : '—';
-    $taskCount = $pendingByAssignment->count() + $scholarshipPending->count();
+    try {
+        $attendanceDue = app(\App\Domains\Offline\Services\CohortService::class)->attendanceDueFor(auth()->user());
+    } catch (\Throwable $e) {
+        $attendanceDue = collect();
+    }
+    $taskCount = $attendanceDue->count() + $pendingByAssignment->count() + $scholarshipPending->count();
 @endphp
 
 @section('content')
@@ -41,6 +46,18 @@
                 </div>
             @else
                 <ul class="dk-tasks">
+                    @foreach($attendanceDue->take(6) as $due)
+                        <li class="dk-task" data-attendance-due="{{ $due['session']->id }}">
+                            <span class="dk-chip dk-c-bad"><i class="fas fa-user-check"></i></span>
+                            <span>
+                                <span class="dk-t-title">سجّل حضور {{ $due['group']->name }}</span>
+                                <span class="dk-t-meta">سيشن {{ \Illuminate\Support\Carbon::parse($due['session']->session_date)->locale('ar')->translatedFormat('l j F') }} · خلصت {{ $due['session']->ends_at->locale('ar')->diffForHumans() }}</span>
+                            </span>
+                            <span class="dk-t-acts">
+                                <a class="dk-btn dk-sm dk-teal" href="{{ route('instructor.cohorts.attendance', [$due['group'], $due['session']]) }}">سجّل</a>
+                            </span>
+                        </li>
+                    @endforeach
                     @foreach($pendingByAssignment as $row)
                         @continue(! $row['assignment'])
                         <li class="dk-task">

@@ -47,6 +47,12 @@ class Kernel extends ConsoleKernel
                  ->runInBackground()
                  ->withoutOverlapping();
 
+        // إدارة طلاب الدفعات: نقاط الالتزام، الإنذارات، تذكير الحضور والمهام
+        $schedule->command('cohort:scan')
+                 ->hourly()
+                 ->runInBackground()
+                 ->withoutOverlapping();
+
         $schedule->command('sales:apply-daily-report-penalties')
                  ->dailyAt('00:45')
                  ->runInBackground()

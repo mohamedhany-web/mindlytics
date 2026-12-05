@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Route;
             // الكورسات الأوفلاين للطلاب (مسار مستقل عن الأونلاين)
             require app_path('Domains/Offline/routes/student/offline-courses.php');
 
+            // التزامي وفريقي في جروب الدفعة
+            require app_path('Domains/Offline/routes/student/cohort.php');
+
             // المسار التعليمي للطالب — القائمة ثم التفاصيل
             require app_path('Domains/Learning/routes/student/learning.php');
     });

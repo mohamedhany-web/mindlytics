@@ -154,6 +154,23 @@
             @endif
             @endunless
 
+            {{-- التزامي وفريقي: يظهر بس للطالب اللي في جروب دفعة --}}
+            @php
+                try {
+                    $hasCohort = $isStudent && \Illuminate\Support\Facades\Route::has('student.cohort.index')
+                        && \App\Domains\Offline\Models\OfflineCourseEnrollment::where('user_id', $user->id)->where('status', 'active')->whereNotNull('group_id')->exists();
+                } catch (\Throwable $e) {
+                    $hasCohort = false;
+                }
+            @endphp
+            @if($hasCohort)
+            <a href="{{ route('student.cohort.index') }}" @click="if (window.innerWidth < 1024) sidebarOpen = false"
+               class="sp-nav-link {{ request()->routeIs('student.cohort.*') ? 'is-active' : '' }}" data-nav-cohort>
+                <span class="sp-nav-ico"><x-student.figma-icon name="icon-star.svg" /></span>
+                <span class="flex-1 min-w-0">التزامي وفريقي</span>
+            </a>
+            @endif
+
             @unless($scholarshipOnlyPortal)
             @php $hasLearningPathEnrollment = auth()->user()->learningPathEnrollments()->where('status', 'active')->exists(); @endphp
             @if($hasLearningPathEnrollment)

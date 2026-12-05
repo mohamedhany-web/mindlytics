@@ -202,6 +202,9 @@ use Illuminate\Support\Facades\Route;
         // إدارة الكورسات الأوفلاين
         require app_path('Domains/Offline/routes/admin/offline-courses.php');
 
+        // متابعة التزام الدفعات (الحضور والإنذارات)
+        require app_path('Domains/Offline/routes/admin/cohorts.php');
+
         // إدارة الأنشطة الأوفلاين
         Route::prefix('offline-courses/{offlineCourse}/activities')->name('offline-courses.activities.')->group(function () {
             // Route::get('/', [\App\Http\Controllers\Admin\OfflineActivityController::class, 'index'])->name('index');

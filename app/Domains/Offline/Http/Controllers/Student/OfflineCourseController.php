@@ -658,6 +658,10 @@ class OfflineCourseController extends Controller
         if ($activity->group_id && $activity->group_id != $enrollment->group_id) {
             abort(403, 'هذا النشاط غير متاح لمجموعتك');
         }
+        // مهمة الفريق بتتسلّم من «التزامي وفريقي» (القائد بيسلّم باسم الفريق)
+        if ($activity->isTeamTask() && $enrollment->group_id) {
+            return redirect()->route('student.cohort.tasks.show', [$enrollment->group_id, $activity]);
+        }
 
         $submission = OfflineActivitySubmission::where('activity_id', $activity->id)
             ->where('student_id', $user->id)
@@ -687,6 +691,10 @@ class OfflineCourseController extends Controller
         }
         if ($activity->group_id && $activity->group_id != $enrollment->group_id) {
             abort(403, 'هذا النشاط غير متاح لمجموعتك');
+        }
+        if ($activity->isTeamTask() && $enrollment->group_id) {
+            return redirect()->route('student.cohort.tasks.show', [$enrollment->group_id, $activity])
+                ->withErrors(['submission_content' => 'مهمة الفريق بيسلّمها القائد من هنا.']);
         }
 
         $request->validate([
